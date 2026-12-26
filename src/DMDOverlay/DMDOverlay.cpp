@@ -29,6 +29,14 @@ using std::vector;
 namespace DMDOverlay
 {
 
+// B2S Pro: frame format added in VPX 10.9.0 RC2 (vpinball/vpinball 95b44761), sent by colorized and
+// upscaled DMDs. It is not in the pinned headers, so its values are repeated here. Older VPX versions
+// never send it.
+#ifndef CTLPI_DISPLAY_FORMAT_SBGRA8888
+#define CTLPI_DISPLAY_FORMAT_SBGRA8888 4u
+#endif
+static constexpr VPXTextureFormat TexFormatSBGRA8 = static_cast<VPXTextureFormat>(4); // VPXTEXFMT_sBGRA8
+
 ///////////////////////////////////////////////////////////////////////////////
 // Renderer: resolves the display source through the ResURIResolver, uploads new frames to its
 // own texture, maintains a per-display glass texture (encoded content provided through the
@@ -110,6 +118,7 @@ void Renderer::Render(VPXRenderContext2D* ctx, Display& display, VPXTexture artw
       case CTLPI_DISPLAY_FORMAT_LUM32F: m_vpxApi->UpdateTexture(&m_dmdTex, dmd.source->width, dmd.source->height, VPXTextureFormat::VPXTEXFMT_BW32F, dmd.state.frame); break;
       case CTLPI_DISPLAY_FORMAT_SRGB888: m_vpxApi->UpdateTexture(&m_dmdTex, dmd.source->width, dmd.source->height, VPXTextureFormat::VPXTEXFMT_sRGB8, dmd.state.frame); break;
       case CTLPI_DISPLAY_FORMAT_SRGB565: m_vpxApi->UpdateTexture(&m_dmdTex, dmd.source->width, dmd.source->height, VPXTextureFormat::VPXTEXFMT_sRGB565, dmd.state.frame); break;
+      case CTLPI_DISPLAY_FORMAT_SBGRA8888: m_vpxApi->UpdateTexture(&m_dmdTex, dmd.source->width, dmd.source->height, TexFormatSBGRA8, dmd.state.frame); break; // B2S Pro
       default: return;
       }
       m_uploadedSrc = *dmd.source;
