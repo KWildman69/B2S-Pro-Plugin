@@ -874,7 +874,7 @@ void B2SServer::ForwardCall(void* me, int memberIndex, ScriptVariant* pArgs, Scr
    else
       m_controllerProxy.ForwardCall(me, memberIndex, pArgs, pRet);
 
-   if (methodName == "GameName"sv)
+   if (methodName == "GameName"sv && member.nArgs == 1) // Only when set: reading it must not clear the B2S name (vpinball/vpinball df2747c88)
    {
       SetB2SName("");
    }

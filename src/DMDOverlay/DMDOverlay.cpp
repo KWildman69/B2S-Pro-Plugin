@@ -36,6 +36,9 @@ namespace DMDOverlay
 #define CTLPI_DISPLAY_FORMAT_SBGRA8888 4u
 #endif
 static constexpr VPXTextureFormat TexFormatSBGRA8 = static_cast<VPXTextureFormat>(4); // VPXTEXFMT_sBGRA8
+// B2S Pro: display style of the Serum and VNI colorizations, added in VPX 10.9.0 RC1. Older VPX versions index
+// their DMD profiles with the style unchecked, so it must never be sent to them
+static constexpr VPXDisplayRenderStyle StyleColorized = static_cast<VPXDisplayRenderStyle>(10); // VPXDMDStyle_Colorized
 
 ///////////////////////////////////////////////////////////////////////////////
 // Renderer: resolves the display source through the ResURIResolver, uploads new frames to its
@@ -167,7 +170,7 @@ void Renderer::Render(VPXRenderContext2D* ctx, Display& display, VPXTexture artw
       {
       case CTLPI_DISPLAY_HARDWARE_NEON_PLASMA: style = VPXDisplayRenderStyle::VPXDMDStyle_Plasma; break;
       case CTLPI_DISPLAY_HARDWARE_RED_LED: style = VPXDisplayRenderStyle::VPXDMDStyle_RedLED; break;
-      case CTLPI_DISPLAY_HARDWARE_RGB_LED: style = VPXDisplayRenderStyle::VPXDMDStyle_GenLED; break;
+      case CTLPI_DISPLAY_HARDWARE_RGB_LED: style = m_hasColorizedStyle ? StyleColorized : VPXDisplayRenderStyle::VPXDMDStyle_GenLED; break;
       case CTLPI_DISPLAY_HARDWARE_CRT_DISPLAY: style = VPXDisplayRenderStyle::VPXDMDStyle_CRT; break;
       case CTLPI_DISPLAY_HARDWARE_LCD_DISPLAY: style = VPXDisplayRenderStyle::VPXDMDStyle_Pixelated; break;
       }

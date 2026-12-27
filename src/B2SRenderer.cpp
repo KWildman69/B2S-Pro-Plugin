@@ -77,6 +77,14 @@ B2SRenderer::B2SRenderer(const MsgPluginAPI* const msgApi, const VPXPluginAPI* c
                           == controllers.end();
                     });
               });
+           m_vpmuEndpoints.clear();
+           for (const SegSrcId& source : items)
+           {
+              MsgEndpointInfo info = {};
+              m_msgApi->GetEndpointInfo(source.id.endpointId, &info);
+              if (info.id != nullptr && string(info.id) == "VPMU"s)
+                 m_vpmuEndpoints.push_back(source.id.endpointId);
+           }
         },
         nullptr, nullptr)
    , m_stateSources(
@@ -105,6 +113,15 @@ B2SRenderer::B2SRenderer(const MsgPluginAPI* const msgApi, const VPXPluginAPI* c
 
    if (m_b2s->m_unifiedLayerDeck)
       m_proRuntime = std::make_unique<B2SProRuntime>(*m_b2s);
+
+   {
+      struct { unsigned int formats; } msg = { 0 }; // GetDisplayFormatsMsg, not in the pinned headers
+      const unsigned int msgId = m_msgApi->GetMsgID(CTLPI_NAMESPACE, "GetDisplayFormats:1");
+      m_msgApi->BroadcastMsg(m_endpointId, msgId, &msg);
+      m_msgApi->ReleaseMsgID(msgId);
+      m_hasColorizedStyle = msg.formats != 0;
+      LOGI("Color DMD style: "s + (m_hasColorizedStyle ? "Colorized" : "Generic LED"));
+   }
 
    m_segSources.Subscribe();
    m_stateSources.Subscribe();
@@ -1061,11 +1078,12 @@ void B2SRenderer::RenderScores(VPXRenderContext2D* ctx, B2SServer* server, const
    vector<float> luminances;
    vector<VPXSegDisplayRenderStyle> styles;
    vector<VPXSegDisplayHint> hints;
-   m_segSources.With([&segTypes, &styles, &hints, &luminances, server](const std::vector<SegSrcId>& segDisplays){
+   m_segSources.With([this, &segTypes, &styles, &hints, &luminances, server](const std::vector<SegSrcId>& segDisplays){
       int digitIndex = 1;
       for (const auto& display : segDisplays)
       {
          SegDisplayFrame state = display.GetState(display.callContext);
+         const bool fromVPMU = std::find(m_vpmuEndpoints.begin(), m_vpmuEndpoints.end(), display.id.endpointId) != m_vpmuEndpoints.end();
          for (unsigned int i = 0; i < display.nElements; i++)
          {
             VPXSegDisplayHint hint = VPXSegDisplayHint::Generic;
@@ -1089,11 +1107,12 @@ void B2SRenderer::RenderScores(VPXRenderContext2D* ctx, B2SServer* server, const
             hints.push_back(hint);
 
             int bitState = 0;
+            const bool atlasOrder = fromVPMU && display.elementType[i] == CTLPI_SEG_LAYOUT_16; // see m_vpmuEndpoints
             for (int j = 0; j < 16; j++)
             {
                luminances.push_back(state.frame[i * 16 + j]);
                if (state.frame[i * 16 + j] > 0.5f)
-                  bitState |= 1 << j;
+                  bitState |= 1 << ((!atlasOrder || j < 8) ? j : (j == 8) ? 15 : j - 1);
             }
             int ret;
             switch (bitState & ~0x80) // Remove the comma
@@ -2134,6 +2153,7 @@ void B2SRenderer::RenderDisplays(VPXRenderContext2D* ctx, B2SServer* server, int
          continue;
       while (i >= m_dmdOverlays.size())
          m_dmdOverlays.emplace_back(std::make_unique<DMDOverlay::Renderer>(m_vpxApi, m_resURIResolver));
+      m_dmdOverlays[i]->SetHasColorizedStyle(m_hasColorizedStyle);
       m_dmdOverlays[i]->SetViewOffset(m_layoutOX, m_layoutOY); // Placed with the KeepAspectRatio placement
       m_dmdOverlays[i]->Render(ctx, displays[i], backImage);
    }

@@ -122,9 +122,15 @@ private:
    PinballPlugin::Controller::CtrlItemConsumer<ControllerDef> m_pinmameControllers;
    mutable PinballPlugin::Controller::CtrlItemConsumer<StateSrcId> m_stateSources;
    void OnStateSrcChanged(const std::vector<StateSrcId>& items);
+   // VPMU hands over its 16 segment frames in the order of VPX's 16 segment atlas (middle left at 8, inner strokes at 9-15),
+   // VPX's own PinMAME in CORE_SEG16S order (inner strokes at 8-14, middle left at 15). Declared before m_segSources, whose filter fills it.
+   vector<uint32_t> m_vpmuEndpoints;
    mutable PinballPlugin::Controller::CtrlItemConsumer<SegSrcId> m_segSources;
 
    PinballPlugin::ResURIResolver m_resURIResolver;
+   // B2S Pro: whether VPX has the 'Colorized' display style. The API has no version, but VPX answers the
+   // GetDisplayFormats message since 10.9.0 RC3, which is after the style was added
+   bool m_hasColorizedStyle = false;
    vector<std::unique_ptr<DMDOverlay::Renderer>> m_dmdOverlays; // One per <DMD> display of the edited document, by document index
 
    std::chrono::time_point<std::chrono::steady_clock> m_lastBackglassRenderTick = std::chrono::steady_clock::now();

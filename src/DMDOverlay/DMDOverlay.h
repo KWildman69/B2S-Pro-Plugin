@@ -121,8 +121,11 @@ public:
    void Render(VPXRenderContext2D* context, Display& display, VPXTexture artwork);
    // KeepAspectRatio: placement of the display on the padded drawing surface
    void SetViewOffset(const float ox, const float oy) { m_viewOX = ox; m_viewOY = oy; }
+   // B2S Pro: the host has the 'Colorized' display style (see B2SRenderer::m_hasColorizedStyle)
+   void SetHasColorizedStyle(const bool v) { m_hasColorizedStyle = v; }
 
 private:
+   bool m_hasColorizedStyle = false;
    vec4<int> SearchDmdSubFrame(VPXTexture image, const VPXTextureInfo* const texInfo, float dmdAspectRatio, const LogFn& log) const;
 
    PinballPlugin::ResURIResolver& m_resURIResolver;
