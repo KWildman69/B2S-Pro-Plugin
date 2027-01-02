@@ -548,8 +548,9 @@ std::shared_ptr<B2STable> B2SServer::LoadB2SFile(const std::filesystem::path& pa
 // through its last '(Company Year)' block: 'Big Guns (special edition) (Williams 1987) Mod.vpx' takes
 // 'Big Guns (special edition) (Williams 1987).B2SPro' (the B2S Pro Server naming convention is
 // 'FlipperName (Company Year)', so tables carrying extra text find their pair, wherever the year
-// block sits). An exact match always wins, and a name without a '(Company Year)' block has the whole
-// name as prefix, so it is only ever matched exactly.
+// block sits). The extra text may also be on the backglass only: 'Big Guns (Williams 1987).vpx' takes
+// 'Big Guns (Williams 1987) FullDMD.B2SPro'. An exact match always wins, and a name without a
+// '(Company Year)' block is only ever matched exactly.
 //
 // The loose match doubles as the random backglass: every file that fits (the .B2SPro and the legacy
 // .directb2s alike) goes into one pool and the pick is taken at random at every table load. An exact
@@ -559,8 +560,8 @@ namespace
 {
    // The loose matching prefix: the name up to the end of its last '(Company Year)' block, a word
    // led text ending in a 4 digit year (the pinball era: 19xx and 20xx). 'Big Guns (special edition)
-   // (Williams 1987) Mod' takes 'Big Guns (special edition) (Williams 1987)'. A name without such a
-   // block has the whole name as prefix, so it is only ever matched exactly
+   // (Williams 1987) Mod' takes 'Big Guns (special edition) (Williams 1987)'. Empty for a name without
+   // such a block, which is only ever matched exactly
    string B2SFileNamePrefix(const string& name)
    {
       // '(...text... 1987)': opens with a letter, carries no nested parenthesis, ends in the year
@@ -572,7 +573,7 @@ namespace
          last = *it;
          found = true;
       }
-      return found ? name.substr(0, last.position() + last.length()) : name;
+      return found ? name.substr(0, last.position() + last.length()) : string();
    }
 
    // Every file of the folder whose stem starts with the prefix (case insensitive) carrying the given
@@ -642,8 +643,8 @@ std::filesystem::path B2SServer::FindB2SFile() const
    for (const string& name : { m_tableName, folderName })
    {
       const string prefix = B2SFileNamePrefix(name);
-      if (prefix == name)
-         continue; // The name has no parenthesis, so the loose matching is the exact one tried above
+      if (prefix.empty())
+         continue; // No '(Company Year)' block, so the name is only matched exactly (tried above)
       for (const string& extension : { ".B2SPro"s, ".directb2s"s })
       {
          vector<std::filesystem::path> all;

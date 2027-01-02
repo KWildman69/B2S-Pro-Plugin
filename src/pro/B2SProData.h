@@ -241,6 +241,7 @@ struct B2SProBulbData
    bool infinityAnimationFrame = false; // Name starts with PA_InfinityLights
    bool fullResolutionSnippet = false;
    bool useRuntimeSnippetImage = false;
+   string runtimeSnippetAttribute = "RuntimeSnippitImage"; // Attribute holding the full resolution picture
 
    // Native one-image rotation
    bool nativeRotation = false;

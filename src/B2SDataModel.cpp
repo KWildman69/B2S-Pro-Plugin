@@ -284,7 +284,7 @@ B2SBulb::B2SBulb(const tinyxml2::XMLNode& root) noexcept
    , m_snippitRotatingInterval(GetIntAttribute(root, ""s, "SnippitRotatingInterval"s, 0))
    , m_snippitRotatingDirection(static_cast<B2SSnippitRotationDirection>(GetIntAttribute(root, ""s, "eSnippitRotationDirection"s, 0)))
    , m_snippitRotatingStopBehaviour(static_cast<B2SSnippitRotationStopBehaviour>(GetIntAttribute(root, ""s, "SnippitRotatingStopBehaviour"s, 0)))
-   , m_image(GetTextureAttribute(root, ""s, (m_pro && m_pro->useRuntimeSnippetImage) ? "RuntimeSnippitImage"s : "Image"s))
+   , m_image(GetTextureAttribute(root, ""s, (m_pro && m_pro->useRuntimeSnippetImage) ? m_pro->runtimeSnippetAttribute : "Image"s))
    , m_offImage(GetTextureAttribute(root, ""s, "OffImage"s))
    , m_text(GetStringAttribute(root, ""s, "Text"s, ""s))
    , m_textAlignment(GetIntAttribute(root, ""s, "TextAlignment"s, 0))

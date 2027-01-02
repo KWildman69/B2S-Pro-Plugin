@@ -521,7 +521,17 @@ B2SProBulbData::B2SProBulbData(const tinyxml2::XMLElement& node)
    }
 
    infinityAnimationFrame = isImageSnippit && StartsWithNoCase(name, "PA_InfinityLights");
-   const bool runtimeAttr = Has(node, "RuntimeSnippitImage");
+   // Newer exports name the stored picture to use instead of repeating it as RuntimeSnippitImage
+   if (!Has(node, "RuntimeSnippitImage"))
+   {
+      if (const char* source = Attr(node, "RuntimeSnippitSource"); source != nullptr)
+      {
+         const std::string_view stored { source };
+         if ((stored == "Image" || stored == "DesignerSourceImage") && Has(node, source))
+            runtimeSnippetAttribute = stored;
+      }
+   }
+   const bool runtimeAttr = Has(node, runtimeSnippetAttribute.c_str());
    fullResolutionSnippet = isImageSnippit && !infinityAnimationFrame && !nativerotation && picboxtype == 0 && runtimeAttr;
    useRuntimeSnippetImage = runtimeAttr && (fullResolutionSnippet || infinityAnimationFrame);
 

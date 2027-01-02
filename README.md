@@ -4,15 +4,22 @@ A Visual Pinball X plugin that shows B2S Pro backglasses (`.B2SPro`) made with t
 [B2S Pro Designer](https://github.com/KWildman69/B2S-Pro), plus legacy `.directb2s` backglasses.
 It is built on the B2S plugin that ships with VPX.
 
-Version 1.9.2, for VPinballX_BGFX 10.9.0 (64-bit Windows). It shows B2S Pro backglasses the way B2S Pro Server 3.0.19 does, including everything made with B2S Pro Designer 2.8.0. Please report problems on the [Issues](https://github.com/KWildman69/B2S-Pro-Plugin/issues) page.
+Version 1.9.3, for VPinballX_BGFX 10.9.0 (64-bit Windows, and 64-bit Linux on x64). It shows B2S Pro backglasses the way B2S Pro Server 3.0.20 does, including everything made with B2S Pro Designer 2.8.1. Please report problems on the [Issues](https://github.com/KWildman69/B2S-Pro-Plugin/issues) page.
 
 ## Install
 
-1. Download `B2S-Pro-Plugin-1.9.2.zip` from the [Releases](https://github.com/KWildman69/B2S-Pro-Plugin/releases) page.
+Windows and Linux are two separate downloads on the [Releases](https://github.com/KWildman69/B2S-Pro-Plugin/releases) page.
+
+1. Download the one for your system:
+   - Windows: `B2S-Pro-Plugin-1.9.3-Windows-x64.zip`
+   - Linux: `B2S-Pro-Plugin-1.9.3-Linux-x64.zip` (x64 PCs only, not ARM such as Raspberry Pi)
+
    To check the download, compare its SHA-256 with the `.sha256` file.
 2. Close VPX.
-3. Unzip it and copy the `b2spro` folder into VPX's `plugins` folder, so you have
-   `<VPX folder>\plugins\b2spro\plugin-b2spro64.dll` and `plugin.cfg`.
+3. Unzip it and copy the `b2spro` folder into VPX's `plugins` folder, so you have `plugin.cfg` and
+   the plugin itself in there:
+   - Windows: `<VPX folder>\plugins\b2spro\plugin-b2spro64.dll`
+   - Linux: `<VPX folder>/plugins/b2spro/plugin-b2spro.so`
 4. Start VPX and open the plugin settings. Enable **B2S Pro** and disable the built-in **B2S** plugin.
 
 To uninstall, delete the `b2spro` folder.
@@ -23,6 +30,11 @@ For each table, the plugin looks for a `.B2SPro` file before a `.directb2s` file
 table's file name, then by the folder name. B2S Pro behaviour is used only for files made with the
 B2S Pro layer system; legacy backglasses run on the original B2S plugin code.
 The plugin never writes into `.B2SPro` files.
+
+If your backglass or table has extra words after the `(Company Year)` part, for example
+`Table (Company 2026) FullDMD.directb2s` for `Table (Company 2026).vpx`, turn off **Strict file name
+match** in the plugin settings. A file with the exact name is still used first; if several files fit, one
+is picked at random each time the table loads.
 
 ## Score reels turned by the ROM
 
